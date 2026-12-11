@@ -23,7 +23,7 @@ def test_ready_endpoint():
     response = client.get("/ready")
     assert response.status_code == 200
     data = response.json()
-    assert data["ready"] is True
+    assert data["status"] == "ready"
 
 
 def test_list_mcp_tools():
@@ -92,4 +92,4 @@ def test_mcp_execute_latency_budget_guardrail_rejection():
                 json={"tool_name": "cloud_status_check", "arguments": {}, "estimated_tokens": 100},
             )
     assert response.status_code == 504
-    assert "Latency budget exceeded" in response.json()["detail"]
+    assert "exceeded latency SLA" in response.json()["detail"]

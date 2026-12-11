@@ -1,0 +1,44 @@
+services:
+  mcp-pipeline:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mcp-agentic-cloud-pipeline
+    ports:
+      - "8000:8000"
+    environment:
+      SERVICE_NAME: ${SERVICE_NAME:-mcp-agentic-cloud-pipeline}
+      MAX_TOKEN_BUDGET: ${MAX_TOKEN_BUDGET:-4096}
+      MAX_LATENCY_MS: ${MAX_LATENCY_MS:-2500}
+      REDIS_URL: redis://redis:6379/0
+      PYTHONUNBUFFERED: "1"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - mcp-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: mcp-state-store
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - mcp-net
+
+networks:
+  mcp-net:
+    driver: bridge
